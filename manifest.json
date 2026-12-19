@@ -1,6 +1,6 @@
 {
-  "name": "Len-Den Hisab",
-  "short_name": "Hisab",
+  "name": "JCB-EMI",
+  "short_name": "JCB-EMI",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

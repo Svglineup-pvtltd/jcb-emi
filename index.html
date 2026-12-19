@@ -2,8 +2,11 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Len-Den Hisab</title>
+<title>JCB-EMI</title>
 <style>
 :root{--bg:#f4f6f8;--card:#fff;--tx:#1b2430;--mut:#667085;--pri:#0b5cad;--bd:#d9dee5;--ok:#1a8a4a;--bad:#c62f2f;--tile:#eef1f5;--in:#fff}
 @media (prefers-color-scheme:dark){:root{--bg:#10151b;--card:#1a222b;--tx:#e8edf2;--mut:#9aa6b2;--pri:#4a9bf0;--bd:#2d3844;--ok:#43c077;--bad:#ef6a6a;--tile:#232d38;--in:#141b22}}
@@ -71,7 +74,7 @@ a.btn{display:inline-block;text-decoration:none}
 </style>
 </head>
 <body>
-<div id="hbar"><button id="back" data-act="back">← Back</button><b id="ttl">Len-Den Hisab</b><span style="width:70px"></span></div>
+<div id="hbar"><button id="back" data-act="back">← Back</button><b id="ttl">JCB-EMI</b><span style="width:70px"></span></div>
 <main id="app"></main>
 <div id="ov"><div class="m"><div id="ovt"></div><div class="two"><button class="btn g" id="ovn">Nahi</button><button class="btn bad" id="ovy">Haan</button></div></div></div>
 <div id="toast"></div>
@@ -238,7 +241,7 @@ function backup(){
 
 /* ---------- render ---------- */
 function render(keep){
- const v=V.v,T={home:"Len-Den Hisab",lenden:"Len-Den Khata",emi:"JCB EMI",backup:"Backup"};
+ const v=V.v,T={home:"JCB-EMI",lenden:"Len-Den Khata",emi:"JCB EMI",backup:"Backup"};
  let h="",t=T[v]||"";
  if(v=="home")h=home();else if(v=="lenden")h=lenden();else if(v=="party"){const p=P(V.pid);t=p?p.name:"Party";h=party()}else if(v=="emi")h=emi();else if(v=="backup")h=backup();
  $("#ttl").textContent=t;$("#back").style.visibility=v=="home"?"hidden":"visible";
