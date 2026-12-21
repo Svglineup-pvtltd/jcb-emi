@@ -297,11 +297,16 @@ function smView(){
  const next=set&&ten&&!sumForm?`<div class="card">${nlNext(d,R,n,ten)}</div>`:"";
  return `${sumForm}${sum}${form||(set?'<button class="btn w" data-act="smnew" style="margin:0 0 12px">+ Add EMI Entry</button>':"")}${next}${set?nlHist(R,"smedit","smdel"):""}`;
 }
+let JW=null;
+const jwOf=r=>["Tilendra","Barkha","Ritesh"].includes(r.who)?r.who:"Other";
+const jwCard=(n,R,c,bg)=>`<div role="button" tabindex="0" aria-pressed="${JW==n}" data-act="jwho" data-id="${n}" style="background:${bg};cursor:pointer;${JW==n?"outline:2px solid "+c:""}"><small>${n} ›</small><b style="color:${c}">${inr(nlSum(R.filter(r=>jwOf(r)==n)))}</b></div>`;
+const jwView=(R,got)=>{const L=R.filter(r=>jwOf(r)==JW),t=nlSum(L);
+ return `<div class="card" id="jwd"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>${JW} – Full details</h2><button type="button" class="x" data-act="jwho" data-id="${JW}" aria-label="Close">✕</button></div><div class="kpi">${nlK("Total received",inr(t))+nlK("Entries",L.length)+nlK("First Entry Date",L.length?fd(L[L.length-1].date):"—")+nlK("Last Entry Date",L[0]?fd(L[0].date):"—")}</div>${[...new Set(L.map(r=>r.date||""))].map(dt=>{const D=L.filter(r=>(r.date||"")==dt);return `<div style="display:flex;justify-content:space-between;margin-top:14px;padding:8px 10px;border-radius:10px;background:var(--tile)"><b>${fd(dt)}</b><b class="ok">${inr(nlSum(D))}</b></div>${D.map(r=>`<div class="row"><div><b class="ok">${inr(r.amt)}</b><span>Received Person: ${esc(r.who||"Other")}</span><span>Reason: ${esc(r.reason||"—")}</span>${r.note?`<span>Note: ${esc(r.note)}</span>`:""}</div><div style="white-space:nowrap"><button class="x e" data-act="nledit" data-id="${r.id}">✎</button><button class="x" data-act="nldel" data-id="${r.id}">✕</button></div></div>`).join("")}`}).join("")||'<div class="empty">No entries yet</div>'}</div>`};
 function jjView(){
  const d=nlData(),R=d.rx.slice().sort(byDateDesc),got=nlSum(R),left=d.due-got,pc=d.due?Math.min(Math.round(got*100/d.due),100):0,e=R.find(r=>r.id==NL);
  const form=NL=="jsum"?"":NL=="add"||e?nlEntry("nl",e?"Edit Payment":"Money Send by - Jija Ji",e||{}):"";
- return `<div class="card"><form data-form="jjsum" style="display:flex;gap:10px;align-items:center"><div style="flex:1;display:flex;align-items:center;gap:6px;background:var(--in);border:1px solid var(--bd);border-radius:10px;padding:0 10px"><b style="white-space:nowrap;color:var(--pri)">Extra Loan Amount -</b><input name="due" type="number" min="0" step="any" inputmode="decimal" value="${d.due??""}" required style="border:0;background:transparent;padding:12px 0;min-width:0;flex:1"></div><button class="btn g" style="margin:0;padding:12px 18px">Save</button></form><div class="bar"><div style="width:${pc}%"></div></div><small>${pc}% received</small><div class="kpi" style="margin-top:10px">${["Tilendra","Barkha","Ritesh"].map(n=>{const c=({Tilendra:["#1d4ed8","#dbeafe"],Barkha:["#be185d","#fce7f3"],Ritesh:["#c2410c","#ffedd5"]})[n];return nlK(n,inr(nlSum(R.filter(r=>r.who==n))),"color:"+c[0],"background:"+c[1])}).join("")+nlK("Other",inr(nlSum(R.filter(r=>!["Tilendra","Barkha","Ritesh"].includes(r.who)))),"color:#6d28d9","background:#ede9fe")+`<div style="grid-column:1/-1;display:flex;align-items:center;gap:12px;background:none;padding:0"><div style="flex:1;background:#1e3a5f;--mut:#cbd5e1;padding:8px 14px"><small>Total Send</small><b style="color:#fff;font-size:18px">${inr(got)}</b></div><div style="flex:1;background:#065f46;--mut:#d1fae5;padding:8px 14px;text-align:right"><small>Balance</small><b style="color:#fff;font-size:18px">${inr(Math.max(left,0))}</b></div></div>`}</div></div>
- ${form||'<button class="btn w" data-act="nlnew" style="margin:0 0 12px">+ Money Send Entry</button>'}${nlHistD(R,"nledit","nldel")}`;
+ return `<div class="card"><form data-form="jjsum" style="display:flex;gap:10px;align-items:center"><div style="flex:1;display:flex;align-items:center;gap:6px;background:var(--in);border:1px solid var(--bd);border-radius:10px;padding:0 10px"><b style="white-space:nowrap;color:var(--pri)">Extra Loan Amount -</b><input name="due" type="number" min="0" step="any" inputmode="decimal" value="${d.due??""}" required style="border:0;background:transparent;padding:12px 0;min-width:0;flex:1"></div><button class="btn g" style="margin:0;padding:12px 18px">Save</button></form><div class="bar"><div style="width:${pc}%"></div></div><small>${pc}% received</small><div class="kpi" style="margin-top:10px">${[["Tilendra","#1d4ed8","#dbeafe"],["Barkha","#be185d","#fce7f3"],["Ritesh","#c2410c","#ffedd5"],["Other","#6d28d9","#ede9fe"]].map(([n,c,bg])=>jwCard(n,R,c,bg)).join("")+`<div style="grid-column:1/-1;display:flex;align-items:center;gap:12px;background:none;padding:0"><div style="flex:1;background:#1e3a5f;--mut:#cbd5e1;padding:8px 14px"><small>Total Send</small><b style="color:#fff;font-size:18px">${inr(got)}</b></div><div style="flex:1;background:#065f46;--mut:#d1fae5;padding:8px 14px;text-align:right"><small>Balance</small><b style="color:#fff;font-size:18px">${inr(Math.max(left,0))}</b></div></div>`}</div></div>
+ ${form||'<button class="btn w" data-act="nlnew" style="margin:0 0 12px">+ Money Send Entry</button>'}${JW?jwView(R,got):nlHistD(R,"nledit","nldel")}`;
 }
 
 function backup(){
@@ -322,7 +327,7 @@ function render(keep){
  $("#app").innerHTML=h;if(!keep)window.scrollTo(0,0);
  if(v=="emi")emiBind($("#app"));
 }
-function go(v){V.v=v;V.form=null;V.fid=null;V.pf=false;emShow=false;emEdit=null;emBulk=false;emjShow=false;emjEdit=null;plShow=false;plNo=null;LE=null;NL=null;render()}
+function go(v){V.v=v;V.form=null;V.fid=null;V.pf=false;emShow=false;emEdit=null;emBulk=false;emjShow=false;emjEdit=null;plShow=false;plNo=null;LE=null;NL=null;JW=null;render()}
 
 /* ---------- events ---------- */
 const app=$("#app");
@@ -335,6 +340,7 @@ document.addEventListener("click",e=>{
  if(a=="newparty"){V.pf=true;V.fid=null;render(1);return}
  if(a=="editparty"){V.pf=true;V.fid=id;render(1);return}
  if(a=="closeform"){V.form=null;V.fid=null;V.pf=false;LE=null;NL=null;render(1);return}
+ if(a=="jwho"){JW=JW==id?null:id;render(1);if(JW)$("#jwd").scrollIntoView({behavior:"smooth",block:"nearest"});return}
  if(a=="nlnew"){NL="add";render(1);return}
  if(a=="nlsum"){NL="sum";render(1);window.scrollTo(0,0);return}
  if(a=="jjsum"){NL="jsum";render(1);return}
